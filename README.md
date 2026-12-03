@@ -33,8 +33,7 @@ original de la matriz. **Cargar ejemplo ponderado** permite probarlos juntos.
   Requieren un grafo conexo con pesos iguales en ambos sentidos de cada arista.
   Los lazos se descartan y Prim comienza en el vértice seleccionado.
 
-Cada arista nueva tiene peso 1. El panel **Editar pesos** permite usar enteros
-de −1 000 000 a 1 000 000.
+Cada arista nueva tiene peso 1. El ejemplo ponderado trae sus propios pesos.
 
 ## Estructura
 

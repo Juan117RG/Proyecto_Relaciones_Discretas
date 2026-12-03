@@ -234,7 +234,6 @@ $("matrix").onclick = (e) => {
     let i = +b.dataset.i,
       j = +b.dataset.j;
     M[i][j] = 1 - M[i][j];
-    if (!M[i][j]) pesosGrafo.delete(claveArista(i, j));
     analisis = analizarRelacion(M);
     $("example").value = "";
     actualizarInterfaz();

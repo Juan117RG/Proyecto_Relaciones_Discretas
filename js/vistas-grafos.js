@@ -22,12 +22,6 @@ function actualizarControlesGrafo() {
   const fuente = Number(selector.value);
   selector.innerHTML = M.map((_, i) => `<option value="${i}">${etiquetaElemento(i)}</option>`).join("");
   selector.value = fuente < M.length ? fuente : 0;
-  const aristas = aristasDelGrafo();
-  elementoGrafo("weights").innerHTML = aristas.length ? aristas.map(({ origen, destino, peso }) => `
-    <label>${etiquetaElemento(origen)} → ${etiquetaElemento(destino)}
-      <input type="number" min="-1000000" max="1000000" step="1" required
-        data-edge="${claveArista(origen, destino)}" value="${peso ?? ""}">
-    </label>`).join("") : "<p>Añade una arista en la matriz para editar su peso.</p>";
   mostrarAlgoritmos();
 }
 
@@ -160,12 +154,6 @@ function mostrarAlgoritmos() {
 }
 
 elementoGrafo("source").addEventListener("change", mostrarAlgoritmos);
-elementoGrafo("weights").addEventListener("input", ({ target }) => {
-  if (!target.dataset.edge) return;
-  pesosGrafo.set(target.dataset.edge, target.validity.valid ? target.valueAsNumber : null);
-  dibujarGrafo();
-  mostrarAlgoritmos();
-});
 elementoGrafo("weighted-example").addEventListener("click", () => {
   const matriz = Array.from({ length: 5 }, () => Array(5).fill(0));
   const pesos = new Map();

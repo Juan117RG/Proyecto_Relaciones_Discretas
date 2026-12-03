@@ -364,37 +364,11 @@ input {
 .graph-link {
   color: var(--green);
 }
-.weights {
-  margin: 16px 0 20px;
-  padding: 12px 14px;
-  background: #f1f4eb;
-  border-radius: 10px;
-}
-.weights summary {
-  cursor: pointer;
-  font-weight: 650;
-}
-#weights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-#weights label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 13px;
-}
-#weights input {
-  width: 7rem;
-}
-#weights input:invalid {
-  border-color: #9e373c;
-}
 .algorithm-results {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 16px;
+  margin-top: 16px;
 }
 .algorithm-result {
   padding: 16px;
