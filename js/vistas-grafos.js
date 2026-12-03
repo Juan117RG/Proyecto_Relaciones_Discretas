@@ -31,7 +31,7 @@ function actualizarControlesGrafo() {
   mostrarAlgoritmos();
 }
 
-function grafoResultado(id, aristas, { colores, distancias, dirigido = false, pesos = true } = {}) {
+function grafoResultado(id, aristas, { colores, distancias, fuente, coloresAristas, dirigido = false, pesos = true } = {}) {
   const n = M.length;
   const centro = { x: 210, y: 133 };
   const vertices = M.map((_, i) => {
@@ -48,16 +48,19 @@ function grafoResultado(id, aristas, { colores, distancias, dirigido = false, pe
     const largo = Math.hypot(q.x - p.x, q.y - p.y);
     const dx = (q.x - p.x) / largo;
     const dy = (q.y - p.y) / largo;
+    const color = coloresAristas?.get(claveArista(origen, destino));
     return `<line x1="${p.x + 18 * dx}" y1="${p.y + 18 * dy}"
-        x2="${q.x - 19 * dx}" y2="${q.y - 19 * dy}" ${dirigido ? `marker-end="url(#${flecha})"` : ""}/>
+        x2="${q.x - 19 * dx}" y2="${q.y - 19 * dy}"
+        ${color ? `style="--edge-color: ${color}"` : ""}
+        ${dirigido ? `marker-end="url(#${flecha})"` : ""}/>
       ${pesos ? `<text class="result-weight" x="${(p.x + q.x) / 2}" y="${(p.y + q.y) / 2}">${peso}</text>` : ""}`;
   });
   const nodos = vertices.map(({ x, y }, i) => {
-    const tieneDistancia = distancias && Number.isFinite(distancias[i]);
+    const estado = distancias ? estadoCamino(distancias[i], i, fuente) : "";
     return `<g>
-      <circle cx="${x}" cy="${y}" r="17" fill="${coloresGrafo[colores?.[i] ?? 0]}" ${distancias && !tieneDistancia ? 'class="unreachable"' : ""}/>
+      <circle cx="${x}" cy="${y}" r="17" fill="${coloresGrafo[colores?.[i] ?? 0]}" class="${estado}"/>
       <text class="result-node" x="${x}" y="${y}">${etiquetaElemento(i)}</text>
-      ${distancias ? `<text class="result-distance" x="${x}" y="${y + 29}">${tieneDistancia ? distancias[i] : "∞"}</text>` : ""}
+      ${distancias ? `<text class="result-distance" x="${x}" y="${y + 29}">${estado === "unreachable" ? "∞" : distancias[i]}</text>` : ""}
     </g>`;
   });
   return `<svg class="result-graph" viewBox="0 0 420 266" role="img" aria-label="Grafo del resultado de ${id}">
@@ -67,26 +70,55 @@ function grafoResultado(id, aristas, { colores, distancias, dirigido = false, pe
   </svg>`;
 }
 
-function resumenArbol(resultado) {
-  const lista = resultado.aristas.map(({ origen, destino, peso }) =>
-    `${etiquetaElemento(origen)}–${etiquetaElemento(destino)} (${peso})`);
-  return `<p>Peso total <strong>${resultado.peso}</strong> · ${lista.length} aristas</p>
-    ${lista.length ? `<p class="legend">${lista.join(", ")}</p>` : ""}`;
+function tablaColores(resultado) {
+  const filas = resultado.colores.map((color, i) => `<tr>
+    <th scope="row">${etiquetaElemento(i)}</th>
+    <td><span class="result-swatch" style="--swatch: ${coloresGrafo[color]}" aria-hidden="true"></span>Color ${color + 1}</td>
+  </tr>`);
+  return `<p class="result-summary"><strong>${resultado.cantidad}</strong> ${resultado.cantidad === 1 ? "color utilizado" : "colores utilizados"}</p>
+    <table class="result-table" aria-label="Color por vértice"><thead><tr>
+      <th scope="col">Vértice</th><th scope="col">Color asignado</th>
+    </tr></thead><tbody>${filas.join("")}</tbody></table>`;
 }
 
-function resumenCaminos(resultado, fuente) {
+function tablaArbol(resultado, coloresAristas) {
+  const filas = resultado.aristas.map(({ origen, destino, peso }) => `<tr>
+      <th scope="row"><span class="result-swatch edge-swatch" style="--swatch: ${coloresAristas.get(claveArista(origen, destino))}" aria-hidden="true"></span>
+        ${etiquetaElemento(origen)} – ${etiquetaElemento(destino)}</th>
+      <td class="result-number">${peso}</td>
+    </tr>`);
+  return `<p class="result-summary">Peso total <strong>${resultado.peso}</strong></p>
+    <table class="result-table" aria-label="Aristas del árbol"><thead><tr>
+      <th scope="col">Arista elegida</th><th scope="col" class="result-number">Peso</th>
+    </tr></thead><tbody>${filas.join("") || '<tr><td colspan="2">Un solo vértice. No se necesitan aristas.</td></tr>'}</tbody></table>`;
+}
+
+function estadoCamino(distancia, destino, fuente) {
+  if (destino === fuente) return "source-node";
+  return Number.isFinite(distancia) ? "reachable" : "unreachable";
+}
+
+function tablaCaminos(resultado, fuente) {
   const filas = resultado.distancias.map((distancia, i) => {
-    let camino = "Sin camino";
-    if (Number.isFinite(distancia)) {
+    const estado = estadoCamino(distancia, i, fuente);
+    let camino = estado === "source-node" ? "Punto de partida" : "Sin camino";
+    if (estado === "reachable") {
       const vertices = [i];
       while (vertices[0] !== fuente) {
         vertices.unshift(resultado.anteriores[vertices[0]].origen);
       }
       camino = vertices.map(etiquetaElemento).join(" → ");
     }
-    return `<tr><th scope="row">${etiquetaElemento(i)}</th><td>${Number.isFinite(distancia) ? distancia : "∞"}</td><td>${camino}</td></tr>`;
+    return `<tr class="${estado}">
+      <th scope="row"><span class="result-swatch" aria-hidden="true"></span>${etiquetaElemento(i)}</th>
+      <td>${camino}</td>
+      <td class="result-number">${estado === "unreachable" ? "∞" : distancia}</td>
+    </tr>`;
   });
-  return `<table class="path-table"><thead><tr><th scope="col">Destino</th><th scope="col">Distancia</th><th scope="col">Camino</th></tr></thead>
+  return `<p class="result-summary">Caminos más cortos desde <strong>${etiquetaElemento(fuente)}</strong></p>
+    <table class="result-table" aria-label="Caminos y distancias"><thead><tr>
+      <th scope="col">Destino</th><th scope="col">Camino</th><th scope="col" class="result-number">Distancia</th>
+    </tr></thead>
     <tbody>${filas.join("")}</tbody></table>`;
 }
 
@@ -98,6 +130,13 @@ function mostrarAlgoritmos() {
   const caminos = dijkstra(n, aristas, fuente);
   const arbolPrim = prim(n, aristas, fuente);
   const arbolKruskal = kruskal(n, aristas);
+  const coloresAristas = new Map();
+  for (const { origen, destino } of [...(arbolPrim.aristas ?? []), ...(arbolKruskal.aristas ?? [])]) {
+    const clave = claveArista(origen, destino);
+    if (!coloresAristas.has(clave)) {
+      coloresAristas.set(clave, coloresGrafo[coloresAristas.size % coloresGrafo.length]);
+    }
+  }
   const adyacencias = new Map();
   for (const a of aristas) {
     const i = Math.min(a.origen, a.destino);
@@ -110,13 +149,14 @@ function mostrarAlgoritmos() {
       ? `<p class="algorithm-unavailable"><strong>No se puede ejecutar.</strong> ${resultado.razon}</p>`
       : render();
   }
-  mostrar("color", coloracion, () => grafoResultado("coloración", [...adyacencias.values()], { colores: coloracion.colores, pesos: false })
-    + `<p><strong>${coloracion.cantidad}</strong> ${coloracion.cantidad === 1 ? "color utilizado" : "colores utilizados"}</p>
-    <p class="legend">${coloracion.colores.map((color, i) => `${etiquetaElemento(i)}: color ${color + 1}`).join(" · ")}</p>`);
-  mostrar("dijkstra", caminos, () => grafoResultado("Dijkstra", caminos.aristas, { dirigido: true, distancias: caminos.distancias })
-    + resumenCaminos(caminos, fuente));
-  mostrar("prim", arbolPrim, () => grafoResultado("Prim", arbolPrim.aristas) + resumenArbol(arbolPrim));
-  mostrar("kruskal", arbolKruskal, () => grafoResultado("Kruskal", arbolKruskal.aristas) + resumenArbol(arbolKruskal));
+  mostrar("color", coloracion, () => tablaColores(coloracion)
+    + grafoResultado("coloración", [...adyacencias.values()], { colores: coloracion.colores, pesos: false }));
+  mostrar("dijkstra", caminos, () => tablaCaminos(caminos, fuente)
+    + grafoResultado("Dijkstra", caminos.aristas, { dirigido: true, distancias: caminos.distancias, fuente }));
+  mostrar("prim", arbolPrim, () => tablaArbol(arbolPrim, coloresAristas)
+    + grafoResultado("Prim", arbolPrim.aristas, { coloresAristas }));
+  mostrar("kruskal", arbolKruskal, () => tablaArbol(arbolKruskal, coloresAristas)
+    + grafoResultado("Kruskal", arbolKruskal.aristas, { coloresAristas }));
 }
 
 elementoGrafo("source").addEventListener("change", mostrarAlgoritmos);

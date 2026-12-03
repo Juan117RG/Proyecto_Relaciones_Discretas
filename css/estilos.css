@@ -416,12 +416,13 @@ input {
   display: block;
   width: 100%;
   max-height: 280px;
+  margin-top: 16px;
   background: #f1f4eb;
   border-radius: 8px;
 }
 .result-graph line {
-  stroke: #476a5b;
-  stroke-width: 2;
+  stroke: var(--edge-color, #476a5b);
+  stroke-width: 2.5;
 }
 .result-graph marker path {
   fill: #476a5b;
@@ -434,8 +435,17 @@ input {
   fill: white;
   font-weight: 700;
 }
-.result-graph .unreachable {
-  fill: #5f6b65;
+.source-node {
+  --swatch: #295c99;
+}
+.reachable {
+  --swatch: #19664e;
+}
+.unreachable {
+  --swatch: #5f6b65;
+}
+.result-graph :is(.source-node, .reachable, .unreachable) {
+  fill: var(--swatch);
 }
 .result-graph .result-weight,
 .graph .original-weight {
@@ -452,20 +462,65 @@ input {
   stroke-width: 4px;
   paint-order: stroke;
 }
-.path-table {
+.result-summary {
+  margin: 0 0 10px;
+  color: var(--green);
+}
+.result-summary strong {
+  font-size: 1.15em;
+}
+.result-table {
   width: 100%;
-  border-collapse: collapse;
-  margin-top: 12px;
+  border-spacing: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
-.path-table th,
-.path-table td {
-  padding: 5px 6px;
+.result-table th,
+.result-table td {
+  padding: 8px;
   text-align: left;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #e4eae3;
 }
-.path-table th {
-  font-size: 13px;
+.result-table th {
+  color: var(--ink);
+  font-size: inherit;
   font-weight: 650;
+}
+.result-table thead th {
+  background: #e8efe6;
+}
+.result-table thead th:first-child {
+  border-top-left-radius: 8px;
+}
+.result-table thead th:last-child {
+  border-top-right-radius: 8px;
+}
+.result-table tbody tr:nth-child(even) {
+  background: #f7f9f4;
+}
+.result-table tbody tr.source-node {
+  background: #eef4fb;
+}
+.result-table tbody tr.unreachable {
+  color: #56635b;
+}
+.result-table .result-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.result-swatch {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+.edge-swatch {
+  width: 1em;
+  height: 0.23em;
+  border-radius: 3px;
+  vertical-align: 0.22em;
 }
 
 .toast {
