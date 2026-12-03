@@ -10,6 +10,7 @@ let M = [
   selected = 0,
   points = [],
   drag = null;
+let analisis = analizarRelacion(M);
 // Definiciones en el mismo orden que los resultados del analizador.
 const definitions = [
   "Para todo x en A debe existir (x,x): todos los lazos son obligatorios.",
@@ -28,6 +29,7 @@ function ubicarVertices() {
 /** Carga otra matriz, sincroniza el tamaño y reconstruye las vistas. */
 function cargarMatriz(m) {
   M = m;
+  analisis = analizarRelacion(M);
   points = [];
   $("size").value = m.length;
   actualizarInterfaz();
@@ -35,7 +37,7 @@ function cargarMatriz(m) {
 /** Actualiza matriz, pares, propiedades, clasificación y grafo tras cada cambio. */
 function actualizarInterfaz() {
   let n = M.length,
-    a = analizarRelacion(M);
+    a = analisis;
   $("base").textContent =
     "A = {" +
     Array.from({ length: n }, (_, i) => etiquetaElemento(i)).join(", ") +
@@ -130,8 +132,7 @@ function actualizarInterfaz() {
 /** Dibuja en SVG los lazos, flechas y vértices. Curva las aristas recíprocas. */
 function dibujarGrafo() {
   if (!points.length) ubicarVertices();
-  let a = analizarRelacion(M),
-    t = a.f[selected],
+  let t = analisis.f[selected],
     hi = [];
   if (t) {
     let [i, j, k] = t;
@@ -219,6 +220,7 @@ $("matrix").onclick = (e) => {
     let i = +b.dataset.i,
       j = +b.dataset.j;
     M[i][j] = 1 - M[i][j];
+    analisis = analizarRelacion(M);
     $("example").value = "";
     actualizarInterfaz();
     $("matrix").querySelector(`[data-i="${i}"][data-j="${j}"]`).focus();

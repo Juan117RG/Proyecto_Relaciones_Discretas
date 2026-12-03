@@ -159,6 +159,8 @@ for (let tamano = 1; tamano <= 3; tamano++) {
 for (const matriz of [null, [], [[1, 0]], [[2]], [["1"]], [[1], null]]) {
   assert.throws(() => analizarRelacion(matriz));
 }
+assert.throws(() => analizarRelacion(Array(1)), /Todas las filas/);
+assert.throws(() => analizarRelacion([Array(1)]), /Los elementos/);
 console.log(
   `Correcto: ${casos.length} casos conocidos, ${cantidad} matrices exhaustivas y entradas inválidas.`,
 );

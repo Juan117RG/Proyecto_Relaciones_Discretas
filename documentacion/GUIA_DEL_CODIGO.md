@@ -57,7 +57,8 @@ Si ninguna coincide, la pantalla lo indica sin asignar una clasificación incorr
 ## Flujo de interacción
 
 1. Un evento cambia la matriz o la propiedad seleccionada.
-2. `actualizarInterfaz()` invoca el analizador y reconstruye los resultados.
+2. Cuando cambia la matriz, se calcula un nuevo análisis. `actualizarInterfaz()`
+   reutiliza ese resultado al reconstruir las vistas.
 3. `dibujarGrafo()` dibuja una arista por cada 1 y un círculo por cada elemento.
 4. Las aristas del contraejemplo seleccionado se resaltan en naranja.
 5. Al arrastrar un vértice solo cambian sus coordenadas, no la relación.

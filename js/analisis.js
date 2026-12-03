@@ -120,15 +120,17 @@ function validarMatriz(matriz) {
   if (!Array.isArray(matriz) || matriz.length === 0) {
     throw new Error("La matriz debe ser un arreglo cuadrado no vacío.");
   }
-  if (
-    matriz.some((fila) => !Array.isArray(fila) || fila.length !== matriz.length)
-  ) {
-    throw new Error(
-      "Todas las filas deben tener el mismo tamaño que la matriz.",
-    );
-  }
-  if (matriz.some((fila) => fila.some((valor) => valor !== 0 && valor !== 1))) {
-    throw new Error("Los elementos deben ser los números 0 o 1.");
+  for (const fila of matriz) {
+    if (!Array.isArray(fila) || fila.length !== matriz.length) {
+      throw new Error(
+        "Todas las filas deben tener el mismo tamaño que la matriz.",
+      );
+    }
+    for (const valor of fila) {
+      if (valor !== 0 && valor !== 1) {
+        throw new Error("Los elementos deben ser los números 0 o 1.");
+      }
+    }
   }
 }
 
