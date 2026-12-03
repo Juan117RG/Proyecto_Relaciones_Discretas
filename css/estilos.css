@@ -351,6 +351,123 @@ input {
   background: white;
 }
 
+.algorithms {
+  margin-top: 20px;
+}
+.algorithm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.algorithm-controls a,
+.graph-link {
+  color: var(--green);
+}
+.weights {
+  margin: 16px 0 20px;
+  padding: 12px 14px;
+  background: #f1f4eb;
+  border-radius: 10px;
+}
+.weights summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+#weights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#weights label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+#weights input {
+  width: 7rem;
+}
+#weights input:invalid {
+  border-color: #9e373c;
+}
+.algorithm-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+.algorithm-result {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  break-inside: avoid;
+}
+.algorithm-result h3 {
+  margin: 0 0 12px;
+}
+.algorithm-unavailable {
+  background: #fbecdf;
+  color: #75411e;
+  border-radius: 8px;
+  padding: 12px;
+}
+.result-graph {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  background: #f1f4eb;
+  border-radius: 8px;
+}
+.result-graph line {
+  stroke: #476a5b;
+  stroke-width: 2;
+}
+.result-graph marker path {
+  fill: #476a5b;
+}
+.result-graph text {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.result-graph .result-node {
+  fill: white;
+  font-weight: 700;
+}
+.result-graph .unreachable {
+  fill: #5f6b65;
+}
+.result-graph .result-weight,
+.graph .original-weight {
+  fill: var(--ink);
+  font: 700 13px system-ui, sans-serif;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+.result-graph .result-distance {
+  fill: var(--ink);
+  font: 700 13px system-ui, sans-serif;
+  stroke: #f1f4eb;
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+.path-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+.path-table th,
+.path-table td {
+  padding: 5px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.path-table th {
+  font-size: 13px;
+  font-weight: 650;
+}
+
 .toast {
   min-height: 20px;
   font-size: 12px;

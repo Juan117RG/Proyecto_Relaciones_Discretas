@@ -20,6 +20,22 @@ Puedes arrastrar los vértices y cargar ejemplos.
 El portapapeles puede estar restringido al abrir archivos locales; en ese caso,
 selecciona el conjunto R y usa Ctrl+C. No se requiere conexión a Internet.
 
+## Algoritmos de grafos
+
+La sección **Algoritmos de grafos** muestra cuatro resultados para el grafo
+original de la matriz. **Cargar ejemplo ponderado** permite probarlos juntos.
+
+- **Coloración voraz** procesa los vértices en orden alfabético. Cualquier
+  arista crea un conflicto de color entre sus extremos. Los lazos impiden colorear.
+- **Dijkstra** muestra las distancias y caminos desde el vértice inicial.
+  Respeta la dirección, requiere pesos no negativos y usa ∞ para vértices inaccesibles.
+- **Prim** y **Kruskal** muestran un árbol de expansión mínima y su peso total.
+  Requieren un grafo conexo con pesos iguales en ambos sentidos de cada arista.
+  Los lazos se descartan y Prim comienza en el vértice seleccionado.
+
+Cada arista nueva tiene peso 1. El panel **Editar pesos** permite usar enteros
+de −1 000 000 a 1 000 000.
+
 ## Estructura
 
 ```text
@@ -46,6 +62,7 @@ Si tienes Node.js instalado, abre una terminal dentro de la carpeta y ejecuta:
 
 ```console
 node pruebas/analisis.test.js
+node pruebas/grafos.test.js
 ```
 
 Las pruebas revisan casos conocidos, las 530 matrices binarias posibles de tamaños

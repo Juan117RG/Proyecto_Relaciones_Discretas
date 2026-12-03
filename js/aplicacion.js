@@ -27,12 +27,14 @@ function ubicarVertices() {
   }));
 }
 /** Carga otra matriz, sincroniza el tamaño y reconstruye las vistas. */
-function cargarMatriz(m) {
+function cargarMatriz(m, pesos = new Map()) {
   M = m;
+  pesosGrafo = pesos;
   analisis = analizarRelacion(M);
   points = [];
   $("size").value = m.length;
   actualizarInterfaz();
+  actualizarControlesGrafo();
 }
 /** Actualiza matriz, pares, propiedades, clasificación y grafo tras cada cambio. */
 function actualizarInterfaz() {
@@ -160,12 +162,15 @@ function dibujarGrafo() {
       </marker>
     </defs>
   `;
+  const etiquetasPeso = [];
   M.forEach((r, i) =>
     r.forEach((v, j) => {
       if (!v) return;
       let p = points[i],
         q = points[j],
-        d;
+        d,
+        px = p.x,
+        py = p.y - 62;
       // Un lazo se dibuja como una curva cúbica por encima del vértice.
       if (i === j)
         d = `M ${p.x - 15} ${p.y - 15} C ${p.x - 65} ${p.y - 85},${p.x + 65} ${p.y - 85},${p.x + 15} ${p.y - 15}`;
@@ -184,6 +189,9 @@ function dibujarGrafo() {
         d = M[j][i]
           ? `M ${sx} ${sy} Q ${(p.x + q.x) / 2 - 35 * uy} ${(p.y + q.y) / 2 + 35 * ux} ${ex} ${ey}`
           : `M ${sx} ${sy} L ${ex} ${ey}`;
+        const lado = M[j][i] ? 20 : 10;
+        px = (sx + ex) / 2 - lado * uy;
+        py = (sy + ey) / 2 + lado * ux;
       }
       let h = hi.some((e) => e[0] === i && e[1] === j);
       html += `
@@ -191,8 +199,11 @@ function dibujarGrafo() {
           marker-end="url(#${h ? "orange" : "arrow"})">
           <title>${etiquetaElemento(i)} → ${etiquetaElemento(j)}</title>
         </path>`;
+      const peso = pesoArista(i, j);
+      etiquetasPeso.push(`<text class="original-weight" x="${px}" y="${py}" text-anchor="middle">${peso ?? "?"}</text>`);
     }),
   );
+  html += etiquetasPeso.join("");
   points.forEach(
     (p, i) =>
       (html += `
@@ -220,9 +231,11 @@ $("matrix").onclick = (e) => {
     let i = +b.dataset.i,
       j = +b.dataset.j;
     M[i][j] = 1 - M[i][j];
+    if (!M[i][j]) pesosGrafo.delete(claveArista(i, j));
     analisis = analizarRelacion(M);
     $("example").value = "";
     actualizarInterfaz();
+    actualizarControlesGrafo();
     $("matrix").querySelector(`[data-i="${i}"][data-j="${j}"]`).focus();
   }
 };
@@ -315,3 +328,4 @@ $("copy").onclick = async () => {
 };
 
 actualizarInterfaz();
+actualizarControlesGrafo();

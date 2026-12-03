@@ -85,7 +85,7 @@
         <div>
           <section class="panel graphpanel">
             <div class="panelhead">
-              <h2>Grafo dirigido</h2>
+              <h2>Grafo original</h2>
               <span class="step">02 / VISUALIZA</span>
             </div>
             <svg
@@ -104,6 +104,7 @@
               Arrastra los vértices para reorganizar el grafo. Selecciona una
               propiedad para ver su contraejemplo.
             </p>
+            <a class="graph-link" href="#algorithms-title">Ver resultados de los algoritmos</a>
           </section>
           <section class="panel pairs">
             <div class="panelhead">
@@ -161,6 +162,29 @@
           <p id="interpretation" style="margin-bottom: 0"></p>
         </div>
       </section>
+      <section class="panel algorithms" aria-labelledby="algorithms-title">
+        <div class="panelhead"><h2 id="algorithms-title">Algoritmos de grafos</h2></div>
+        <p class="muted">Los cuatro resultados usan el grafo original. Edita sus aristas en la matriz y asigna aquí sus pesos.</p>
+        <div class="algorithm-controls">
+          <label>Vértice inicial
+            <select id="source" aria-describedby="source-help"></select>
+          </label>
+          <button id="weighted-example" class="primary" type="button">Cargar ejemplo ponderado</button>
+          <a href="#graph">Ver grafo original</a>
+        </div>
+        <p id="source-help" class="legend">Se usa en Dijkstra y Prim. Cada arista nueva tiene peso 1.</p>
+        <details class="weights">
+          <summary>Editar pesos</summary>
+          <p class="legend">Prim y Kruskal requieren aristas en ambos sentidos con el mismo peso. Usa enteros de −1 000 000 a 1 000 000.</p>
+          <div id="weights"></div>
+        </details>
+        <div class="algorithm-results" id="algorithm-results">
+          <article class="algorithm-result" id="color-result"><h3>Coloración voraz</h3><div class="result-body"></div></article>
+          <article class="algorithm-result" id="dijkstra-result"><h3>Dijkstra</h3><div class="result-body"></div></article>
+          <article class="algorithm-result" id="prim-result"><h3>Prim</h3><div class="result-body"></div></article>
+          <article class="algorithm-result" id="kruskal-result"><h3>Kruskal</h3><div class="result-body"></div></article>
+        </div>
+      </section>
       <footer>
         <span>Relaciones binarias y teoría de grafos</span
         ><span>Interfaz en HTML, CSS y JavaScript · m de 1 a 10</span>
@@ -168,6 +192,8 @@
     </main>
     <!-- El orden importa: primero el análisis matemático y después la interfaz. -->
     <script src="js/analisis.js"></script>
+    <script src="js/grafos.js"></script>
+    <script src="js/vistas-grafos.js"></script>
     <script src="js/aplicacion.js"></script>
   </body>
 </html>
