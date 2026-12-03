@@ -47,7 +47,9 @@ b   0 0 1
 c   0 0 0
 ```
 
-R={(a,b),(b,c)}. No es transitiva: falta (a,c). Cambia la celda de fila a y
+Esta es la matriz inicial y la que carga **Cadena sin cierre transitivo** en
+el menú de ejemplos. R={(a,b),(b,c)}. No es transitiva: falta (a,c).
+Cambia la celda de fila a y
 columna c a 1 y comprueba que la transitividad cambia a Sí, como en el ejemplo 2.
 
 ## 4. Flechas recíprocas

@@ -1,12 +1,15 @@
 // Acceso abreviado a los elementos por su identificador HTML.
 const $ = (id) => document.getElementById(id);
 
-// Estado: matriz, propiedad seleccionada, posiciones y vértice arrastrado.
-let M = [
-    [1, 1, 0],
-    [0, 1, 1],
-    [0, 0, 1],
-  ],
+// Cadena a → b → c, sin lazos ni enlace directo de a a c.
+const CADENA_INCOMPLETA = [
+  [0, 1, 0],
+  [0, 0, 1],
+  [0, 0, 0],
+];
+
+// Copia las filas porque la matriz que edita el usuario es mutable.
+let M = CADENA_INCOMPLETA.map((fila) => [...fila]),
   selected = 0,
   points = [],
   drag = null;
@@ -261,15 +264,11 @@ $("clear").onclick = () => {
   $("example").value = "";
 };
 $("example").onchange = () => {
-  // El ejemplo de cadena utiliza tres elementos; los demás respetan el tamaño.
+  // La cadena y la mezcla usan tres elementos. Los demás respetan el tamaño.
   let v = $("example").value,
     n = M.length;
   if (v === "chain")
-    cargarMatriz([
-      [1, 1, 0],
-      [0, 1, 1],
-      [0, 0, 1],
-    ]);
+    cargarMatriz(CADENA_INCOMPLETA.map((fila) => [...fila]));
   else if (v === "mixed")
     // Hay un par recíproco (a,b)/(b,a), pero (b,c) no tiene inverso.
     cargarMatriz([
