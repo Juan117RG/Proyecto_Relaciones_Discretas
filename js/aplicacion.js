@@ -1,7 +1,7 @@
 // Acceso abreviado a los elementos por su identificador HTML.
 const $ = (id) => document.getElementById(id);
 
-// Cadena a → b → c, sin lazos ni enlace directo de a a c.
+// Cadena a → b → c, sin enlace directo de a a c. La diagonal siempre vale 0.
 const CADENA_INCOMPLETA = [
   [0, 1, 0],
   [0, 0, 1],
@@ -16,9 +16,8 @@ let M = CADENA_INCOMPLETA.map((fila) => [...fila]),
 let analisis = analizarRelacion(M);
 // Definiciones en el mismo orden que los resultados del analizador.
 const definitions = [
-  "Para todo x en A debe existir (x,x): todos los lazos son obligatorios.",
   "Para todo par (x,y) presente debe existir también (y,x).",
-  "Para todo par (x,y) presente debe faltar (y,x). No permite lazos.",
+  "Para todo par (x,y) presente debe faltar (y,x).",
   "Siempre que existan (x,y) y (y,z), debe existir (x,z).",
 ];
 /** Distribuye inicialmente los vértices alrededor de una elipse. */
@@ -61,7 +60,16 @@ function actualizarInterfaz() {
         r
           .map(
             (v, j) =>
-              `<td>
+              i === j
+                ? `<td>
+                <button
+                  class="diagonal"
+                  disabled
+                  aria-label="Diagonal ${etiquetaElemento(i)}: bloqueada en 0, no se permiten lazos"
+                  title="No se permiten lazos"
+                >0</button>
+              </td>`
+                : `<td>
                 <button
                   class="${v ? "one" : ""}"
                   data-i="${i}"
@@ -79,8 +87,7 @@ function actualizarInterfaz() {
     "R={" + a.pairs.map((p) => "(" + p.join(",") + ")").join(", ") + "}";
   $("nodes").textContent = n;
   $("edges").textContent = a.pairs.length;
-  $("loops").textContent = M.filter((r, i) => r[i]).length;
-  $("cards").innerHTML = ["Reflexiva", "Simétrica", "Asimétrica", "Transitiva"]
+  $("cards").innerHTML = ["Simétrica", "Asimétrica", "Transitiva"]
     .map(
       (name, i) =>
         `<button
@@ -101,47 +108,43 @@ function actualizarInterfaz() {
     desc;
   if (!t)
     desc = [
-      "Todos los elementos tienen un lazo: la diagonal completa es 1.",
       "Cada par presente tiene su inverso.",
-      "No hay lazos ni pares de flechas en sentidos opuestos.",
+      "No hay pares de flechas en sentidos opuestos.",
       "Todas las cadenas de dos enlaces tienen el enlace directo correspondiente.",
     ][selected];
   else {
     let [i, j, k] = t.map(etiquetaElemento);
     desc = [
-      `Falta (${i},${i}): el elemento ${i} no tiene un lazo.`,
       `Existe (${i},${j}), pero falta (${j},${i}).`,
-      `Existe (${i},${j}) y también (${j},${i}). ${i === j ? "Un lazo basta para incumplir asimetría." : "Las flechas recíprocas incumplen asimetría."}`,
+      `Existe (${i},${j}) y también (${j},${i}): las flechas recíprocas incumplen asimetría.`,
       `Existen (${i},${j}) y (${j},${k}), pero falta (${i},${k}).`,
     ][selected];
   }
   $("explanation").textContent =
     (t ? "Contraejemplo: " : "Comprobación: ") +
     desc +
-    (t && selected !== 0
-      ? " Las aristas presentes involucradas se resaltan en naranja."
-      : "");
+    (t ? " Las aristas presentes involucradas se resaltan en naranja." : "");
   $("types").innerHTML = a.types.length
     ? a.types.map((x) => '<span class="tag">' + x + "</span>").join("")
     : '<span class="tag">Sin clasificación entre los tipos evaluados</span>';
   $("interpretation").textContent =
-    `Antisimétrica: ${a.anti ? "sí" : "no"}. Esta comprobación auxiliar permite identificar órdenes parciales; permite lazos, mientras que la asimetría los prohíbe. Las clasificaciones pueden coexistir.` +
+    "La diagonal está bloqueada en 0: la relación no tiene lazos, así que no se evalúa la reflexividad y el único tipo posible es el orden estricto." +
     (a.pairs.length === 0
       ? " La relación vacía es simétrica, asimétrica y transitiva por vacuidad: no hay pares que contradigan esas condiciones."
       : "") +
     (!a.types.length
-      ? " No satisface los criterios de equivalencia, preorden ni de los órdenes evaluados."
+      ? " No es asimétrica y transitiva a la vez, por lo que no es un orden estricto."
       : "");
   dibujarGrafo();
 }
-/** Dibuja en SVG los lazos, flechas y vértices. Curva las aristas recíprocas. */
+/** Dibuja en SVG las flechas y los vértices. Curva las aristas recíprocas. */
 function dibujarGrafo() {
   if (!points.length) ubicarVertices();
   let t = analisis.f[selected],
     hi = [];
   if (t) {
     let [i, j, k] = t;
-    if (selected === 3)
+    if (selected === 2)
       hi = [
         [i, j],
         [j, k],
@@ -174,10 +177,7 @@ function dibujarGrafo() {
         d,
         px = p.x,
         py = p.y - 62;
-      // Un lazo se dibuja como una curva cúbica por encima del vértice.
-      if (i === j)
-        d = `M ${p.x - 15} ${p.y - 15} C ${p.x - 65} ${p.y - 85},${p.x + 65} ${p.y - 85},${p.x + 15} ${p.y - 15}`;
-      else {
+      {
         // El vector unitario permite recortar la flecha fuera de los círculos.
         let dx = q.x - p.x,
           dy = q.y - p.y,
@@ -203,7 +203,7 @@ function dibujarGrafo() {
           <title>${etiquetaElemento(i)} → ${etiquetaElemento(j)}</title>
         </path>`;
       const peso = pesoArista(i, j);
-      etiquetasPeso.push(`<text class="original-weight" x="${px}" y="${py}" text-anchor="middle">${peso ?? "?"}</text>`);
+      etiquetasPeso.push(`<text class="original-weight" x="${px}" y="${py}" text-anchor="middle">${Number.isFinite(peso) ? peso : "?"}</text>`);
     }),
   );
   html += etiquetasPeso.join("");
@@ -233,7 +233,10 @@ $("matrix").onclick = (e) => {
   if (b) {
     let i = +b.dataset.i,
       j = +b.dataset.j;
+    if (i === j) return;
     M[i][j] = 1 - M[i][j];
+    // Una arista nueva vale 1: se descarta el peso que tuvo antes.
+    pesosGrafo.delete(claveArista(i, j));
     analisis = analizarRelacion(M);
     $("example").value = "";
     actualizarInterfaz();
@@ -252,8 +255,10 @@ $("cards").onclick = (e) => {
 $("random").onclick = () => {
   let n = M.length;
   cargarMatriz(
-    Array.from({ length: n }, () =>
-      Array.from({ length: n }, () => (Math.random() < 0.5 ? 0 : 1)),
+    Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (_, j) =>
+        i !== j && Math.random() < 0.5 ? 1 : 0,
+      ),
     ),
   );
   $("example").value = "";
@@ -281,13 +286,7 @@ $("example").onchange = () => {
         Array.from(
           { length: n },
           (_, j) =>
-            +(v === "identity"
-              ? i === j
-              : v === "order"
-                ? i <= j
-                : v === "strict"
-                  ? i < j
-                  : v === "full"),
+            +(v === "strict" ? i < j : v === "full" ? i !== j : false),
         ),
       ),
     );

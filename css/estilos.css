@@ -267,7 +267,7 @@ td button.one {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin: 18px 0;
 }
@@ -543,7 +543,7 @@ input {
     break-inside: avoid;
   }
   .cards {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
   .property {
     padding: 10px;
@@ -562,4 +562,51 @@ input {
   .pairs {
     break-inside: avoid;
   }
+}
+
+/* Diagonal bloqueada: no se permiten lazos. */
+td button.diagonal,
+td button.diagonal:disabled {
+  background: repeating-linear-gradient(135deg, #e3e6dd, #e3e6dd 4px, #edf0e9 4px, #edf0e9 8px);
+  color: #9aa49b;
+  cursor: not-allowed;
+}
+
+/* Editor de pesos de las aristas. */
+.weights {
+  margin: 12px 0;
+}
+.weights summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.weights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.weight-field {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.weight-field input {
+  width: 72px;
+  font: inherit;
+  padding: 3px 6px;
+}
+.mst-compare {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.mst-compare:empty {
+  display: none;
 }

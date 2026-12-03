@@ -86,6 +86,12 @@ function resultadoArbol(n, aristas) {
   return { aristas, peso: aristas.reduce((total, a) => total + a.peso, 0) };
 }
 
+/**
+ * Prim crece desde el vértice inicial. Entre aristas de igual peso elige la que
+ * llega al vértice nuevo con la letra menor. Kruskal desempata por la lista de
+ * aristas, así que con pesos repetidos ambos pueden devolver árboles distintos
+ * del mismo peso total. Las aristas se devuelven en el orden en que se eligen.
+ */
 function prim(n, aristas, fuente) {
   const entrada = aristasNoDirigidas(aristas);
   if (entrada.razon) return entrada;
@@ -93,16 +99,18 @@ function prim(n, aristas, fuente) {
   const arbol = [];
   while (visitados.size < n) {
     let mejor = null;
+    let mejorNuevo = Infinity;
     for (const a of entrada.aristas) {
-      if (visitados.has(a.origen) !== visitados.has(a.destino) &&
-          (mejor === null || a.peso < mejor.peso)) {
+      if (visitados.has(a.origen) === visitados.has(a.destino)) continue;
+      const nuevo = visitados.has(a.origen) ? a.destino : a.origen;
+      if (mejor === null || a.peso < mejor.peso || (a.peso === mejor.peso && nuevo < mejorNuevo)) {
         mejor = a;
+        mejorNuevo = nuevo;
       }
     }
     if (mejor === null) break;
     arbol.push(mejor);
-    visitados.add(mejor.origen);
-    visitados.add(mejor.destino);
+    visitados.add(mejorNuevo);
   }
   return resultadoArbol(n, arbol);
 }

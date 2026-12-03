@@ -17,11 +17,36 @@ function aristasDelGrafo() {
   ));
 }
 
+const LIMITE_PESO = 1000000;
+
+/** Convierte el texto de un campo en un entero válido; si no lo es, devuelve NaN. */
+function normalizarPeso(texto) {
+  const numero = Number(texto);
+  return texto.trim() !== "" && Number.isInteger(numero) && Math.abs(numero) <= LIMITE_PESO
+    ? numero
+    : NaN;
+}
+
+/** Dibuja un campo numérico por cada arista presente en la matriz. */
+function dibujarEditorPesos() {
+  const aristas = aristasDelGrafo();
+  elementoGrafo("weights-editor").innerHTML = aristas.length
+    ? aristas.map(({ origen, destino, peso }) => {
+        const nombre = `${etiquetaElemento(origen)} → ${etiquetaElemento(destino)}`;
+        return `<label class="weight-field"><span>${nombre}</span>
+          <input type="number" step="1" min="${-LIMITE_PESO}" max="${LIMITE_PESO}"
+            value="${Number.isFinite(peso) ? peso : ""}" data-i="${origen}" data-j="${destino}"
+            aria-label="Peso de la arista ${nombre}" /></label>`;
+      }).join("")
+    : '<p class="legend">No hay aristas. Marca celdas en la matriz para crearlas.</p>';
+}
+
 function actualizarControlesGrafo() {
   const selector = elementoGrafo("source");
   const fuente = Number(selector.value);
   selector.innerHTML = M.map((_, i) => `<option value="${i}">${etiquetaElemento(i)}</option>`).join("");
   selector.value = fuente < M.length ? fuente : 0;
+  dibujarEditorPesos();
   mostrarAlgoritmos();
 }
 
@@ -75,16 +100,40 @@ function tablaColores(resultado) {
     </tr></thead><tbody>${filas.join("")}</tbody></table>`;
 }
 
+/** Asigna un color distinto a cada arista según el paso en que fue elegida. */
+function coloresPorPaso(resultado) {
+  const colores = new Map();
+  (resultado.aristas ?? []).forEach(({ origen, destino }, paso) => {
+    colores.set(claveArista(origen, destino), coloresGrafo[paso % coloresGrafo.length]);
+  });
+  return colores;
+}
+
 function tablaArbol(resultado, coloresAristas) {
-  const filas = resultado.aristas.map(({ origen, destino, peso }) => `<tr>
+  const filas = resultado.aristas.map(({ origen, destino, peso }, paso) => `<tr>
+      <td class="result-number">${paso + 1}</td>
       <th scope="row"><span class="result-swatch edge-swatch" style="--swatch: ${coloresAristas.get(claveArista(origen, destino))}" aria-hidden="true"></span>
         ${etiquetaElemento(origen)} – ${etiquetaElemento(destino)}</th>
       <td class="result-number">${peso}</td>
     </tr>`);
   return `<p class="result-summary">Peso total <strong>${resultado.peso}</strong></p>
-    <table class="result-table" aria-label="Aristas del árbol"><thead><tr>
-      <th scope="col">Arista elegida</th><th scope="col" class="result-number">Peso</th>
-    </tr></thead><tbody>${filas.join("") || '<tr><td colspan="2">Un solo vértice. No se necesitan aristas.</td></tr>'}</tbody></table>`;
+    <table class="result-table" aria-label="Aristas del árbol en orden de selección"><thead><tr>
+      <th scope="col" class="result-number">Paso</th><th scope="col">Arista elegida</th><th scope="col" class="result-number">Peso</th>
+    </tr></thead><tbody>${filas.join("") || '<tr><td colspan="3">Un solo vértice. No se necesitan aristas.</td></tr>'}</tbody></table>`;
+}
+
+/** Texto que compara los árboles de Prim y Kruskal. */
+function comparacionArboles(arbolPrim, arbolKruskal) {
+  if (arbolPrim.razon || arbolKruskal.razon) return "";
+  const claves = (arbol) => arbol.aristas.map(({ origen, destino }) => claveArista(origen, destino));
+  const prim = claves(arbolPrim);
+  const kruskal = claves(arbolKruskal);
+  const mismoArbol = prim.length === kruskal.length && prim.every((clave) => kruskal.includes(clave));
+  if (!mismoArbol) {
+    return `Prim y Kruskal obtuvieron árboles distintos con el mismo peso total (${arbolPrim.peso}). Hay aristas con pesos repetidos y cada algoritmo desempata a su manera: Prim elige la arista que llega al vértice con la letra menor y Kruskal respeta el orden de la lista de aristas.`;
+  }
+  const mismoOrden = prim.every((clave, i) => clave === kruskal[i]);
+  return `Prim y Kruskal eligieron el mismo árbol (peso total ${arbolPrim.peso}), ${mismoOrden ? "incluso en el mismo orden" : "pero en distinto orden"}. Si todos los pesos son distintos el árbol de expansión mínima es único; con pesos repetidos pueden diferir.`;
 }
 
 function estadoCamino(distancia, destino, fuente) {
@@ -124,13 +173,8 @@ function mostrarAlgoritmos() {
   const caminos = dijkstra(n, aristas, fuente);
   const arbolPrim = prim(n, aristas, fuente);
   const arbolKruskal = kruskal(n, aristas);
-  const coloresAristas = new Map();
-  for (const { origen, destino } of [...(arbolPrim.aristas ?? []), ...(arbolKruskal.aristas ?? [])]) {
-    const clave = claveArista(origen, destino);
-    if (!coloresAristas.has(clave)) {
-      coloresAristas.set(clave, coloresGrafo[coloresAristas.size % coloresGrafo.length]);
-    }
-  }
+  const coloresPrim = coloresPorPaso(arbolPrim);
+  const coloresKruskal = coloresPorPaso(arbolKruskal);
   const adyacencias = new Map();
   for (const a of aristas) {
     const i = Math.min(a.origen, a.destino);
@@ -147,17 +191,19 @@ function mostrarAlgoritmos() {
     + grafoResultado("coloración", [...adyacencias.values()], { colores: coloracion.colores, pesos: false }));
   mostrar("dijkstra", caminos, () => tablaCaminos(caminos, fuente)
     + grafoResultado("Dijkstra", caminos.aristas, { dirigido: true, distancias: caminos.distancias, fuente }));
-  mostrar("prim", arbolPrim, () => tablaArbol(arbolPrim, coloresAristas)
-    + grafoResultado("Prim", arbolPrim.aristas, { coloresAristas }));
-  mostrar("kruskal", arbolKruskal, () => tablaArbol(arbolKruskal, coloresAristas)
-    + grafoResultado("Kruskal", arbolKruskal.aristas, { coloresAristas }));
+  mostrar("prim", arbolPrim, () => tablaArbol(arbolPrim, coloresPrim)
+    + grafoResultado("Prim", arbolPrim.aristas, { coloresAristas: coloresPrim }));
+  mostrar("kruskal", arbolKruskal, () => tablaArbol(arbolKruskal, coloresKruskal)
+    + grafoResultado("Kruskal", arbolKruskal.aristas, { coloresAristas: coloresKruskal }));
+  elementoGrafo("mst-compare").textContent = comparacionArboles(arbolPrim, arbolKruskal);
 }
 
 elementoGrafo("source").addEventListener("change", mostrarAlgoritmos);
-elementoGrafo("weighted-example").addEventListener("click", () => {
-  const matriz = Array.from({ length: 5 }, () => Array(5).fill(0));
+/** Carga un grafo no dirigido y ponderado a partir de una lista [i, j, peso]. */
+function cargarGrafoPonderado(n, lista) {
+  const matriz = Array.from({ length: n }, () => Array(n).fill(0));
   const pesos = new Map();
-  for (const [i, j, peso] of [[0, 1, 4], [0, 2, 2], [1, 2, 1], [1, 3, 5], [2, 3, 8], [2, 4, 10], [3, 4, 2]]) {
+  for (const [i, j, peso] of lista) {
     matriz[i][j] = matriz[j][i] = 1;
     pesos.set(claveArista(i, j), peso);
     pesos.set(claveArista(j, i), peso);
@@ -165,4 +211,32 @@ elementoGrafo("weighted-example").addEventListener("click", () => {
   elementoGrafo("example").value = "";
   elementoGrafo("source").value = "0";
   cargarMatriz(matriz, pesos);
+}
+
+elementoGrafo("weighted-example").addEventListener("click", () => {
+  cargarGrafoPonderado(5, [[0, 1, 4], [0, 2, 2], [1, 2, 1], [1, 3, 5], [2, 3, 8], [2, 4, 10], [3, 4, 2]]);
+});
+
+// Con pesos repetidos desde a: Prim elige a–b, b–c, c–d y Kruskal elige a–b, c–d, a–d.
+elementoGrafo("tie-example").addEventListener("click", () => {
+  cargarGrafoPonderado(4, [[0, 1, 1], [0, 3, 2], [1, 2, 2], [2, 3, 1]]);
+});
+
+// Al editar un peso se actualizan los algoritmos sin reconstruir el editor.
+elementoGrafo("weights-editor").addEventListener("input", (e) => {
+  const campo = e.target.closest("input[data-i]");
+  if (!campo) return;
+  const i = Number(campo.dataset.i);
+  const j = Number(campo.dataset.j);
+  const anterior = pesoArista(i, j);
+  const nuevo = normalizarPeso(campo.value);
+  pesosGrafo.set(claveArista(i, j), nuevo);
+  // Si la arista inversa valía lo mismo, se mantiene el grafo no dirigido.
+  if (M[j][i] && Object.is(pesoArista(j, i), anterior)) {
+    pesosGrafo.set(claveArista(j, i), nuevo);
+    const inversa = elementoGrafo("weights-editor").querySelector(`input[data-i="${j}"][data-j="${i}"]`);
+    if (inversa) inversa.value = campo.value;
+  }
+  mostrarAlgoritmos();
+  dibujarGrafo();
 });

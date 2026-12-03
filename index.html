@@ -48,7 +48,7 @@
           </div>
           <p class="legend">
             Filas y columnas: a, b, c, … Haz clic en una celda para alternar
-            entre 0 y 1.
+            entre 0 y 1. La diagonal está bloqueada en 0: no se permiten lazos.
           </p>
           <div class="matrixwrap" id="matrix"></div>
           <div class="legend">
@@ -70,10 +70,8 @@
             <option value="">Cargar un ejemplo…</option>
             <option value="chain">Cadena sin cierre transitivo</option>
             <option value="mixed">No simétrica, pero tampoco asimétrica</option>
-            <option value="identity">Identidad / equivalencia</option>
-            <option value="order">Orden total ≤</option>
             <option value="strict">Orden estricto &lt;</option>
-            <option value="full">Relación universal</option>
+            <option value="full">Relación completa (sin lazos)</option>
             <option value="empty">Relación vacía</option>
           </select>
           <div class="note" style="margin-top: 18px">
@@ -98,7 +96,6 @@
             <div class="stats">
               <span><strong id="nodes"></strong>vértices</span
               ><span><strong id="edges"></strong>aristas</span
-              ><span><strong id="loops"></strong>lazos</span>
             </div>
             <p class="legend">
               Arrastra los vértices para reorganizar el grafo. Selecciona una
@@ -127,29 +124,25 @@
         <div class="cards" id="cards"></div>
         <div class="explanation" id="explanation" aria-live="polite"></div>
         <details class="note" style="margin-top: 16px">
-          <summary>Cómo interpretar las cuatro propiedades</summary>
+          <summary>Cómo interpretar las tres propiedades</summary>
           <p>
             <b>xRy</b> significa “x se relaciona con y”, no necesariamente x=y.
             Las condiciones se revisan sobre todos los elementos y pares, no
             solo sobre un ejemplo.
           </p>
           <p>
-            <b>Reflexiva:</b> deben aparecer (a,a), (b,b), (c,c), … para todo el
-            conjunto.
-          </p>
-          <p>
             <b>Simétrica:</b> si aparece (a,b), debe aparecer (b,a), y lo mismo
             para todos los pares.
           </p>
           <p>
-            <b>Asimétrica:</b> si aparece (a,b), no puede aparecer (b,a);
-            tampoco puede haber lazos. No ser simétrica no basta:
+            <b>Asimétrica:</b> si aparece (a,b), no puede aparecer (b,a).
+            No ser simétrica no basta:
             R={(a,b),(b,a),(b,c)} no es simétrica porque falta (c,b), pero
             tampoco es asimétrica porque contiene (a,b) y (b,a).
           </p>
           <p>
             <b>Transitiva:</b> si aparecen (a,b) y (b,c), debe aparecer (a,c).
-            También se revisan cadenas que repiten elementos. Si no hay cadenas
+            También se revisan cadenas que regresan al mismo elemento. Si no hay cadenas
             de dos enlaces, no existe un contraejemplo y la condición se cumple.
           </p>
         </details>
@@ -164,21 +157,28 @@
       </section>
       <section class="panel algorithms" aria-labelledby="algorithms-title">
         <div class="panelhead"><h2 id="algorithms-title">Algoritmos de grafos</h2></div>
-        <p class="muted">Los cuatro resultados usan el grafo original. Puedes cambiar sus aristas en la matriz.</p>
+        <p class="muted">Los cuatro resultados usan el grafo original, sin lazos. Puedes cambiar sus aristas en la matriz y sus pesos en el editor.</p>
         <div class="algorithm-controls">
           <label>Vértice inicial
             <select id="source" aria-describedby="source-help"></select>
           </label>
           <button id="weighted-example" class="primary" type="button">Cargar ejemplo ponderado</button>
+          <button id="tie-example" type="button">Cargar ejemplo con empates</button>
           <a href="#graph">Ver grafo original</a>
         </div>
-        <p id="source-help" class="legend">El vértice inicial se usa en Dijkstra y Prim. Cada arista nueva vale 1. El ejemplo ponderado trae sus propios pesos.</p>
+        <p id="source-help" class="legend">El vértice inicial se usa en Dijkstra y Prim. Cada arista nueva vale 1. Los ejemplos traen sus propios pesos.</p>
+        <details class="weights" open>
+          <summary>Pesos de las aristas</summary>
+          <p class="legend">Enteros entre −1 000 000 y 1 000 000. Si una arista tiene su inversa y ambas valían lo mismo, al cambiar una se cambia también la otra. Prim y Kruskal exigen el mismo peso en los dos sentidos.</p>
+          <div id="weights-editor" class="weights-grid"></div>
+        </details>
         <div class="algorithm-results" id="algorithm-results">
           <article class="algorithm-result" id="color-result"><h3>Coloración voraz</h3><div class="result-body"></div></article>
           <article class="algorithm-result" id="dijkstra-result"><h3>Dijkstra</h3><div class="result-body"></div></article>
           <article class="algorithm-result" id="prim-result"><h3>Prim</h3><div class="result-body"></div></article>
           <article class="algorithm-result" id="kruskal-result"><h3>Kruskal</h3><div class="result-body"></div></article>
         </div>
+        <p id="mst-compare" class="mst-compare" aria-live="polite"></p>
       </section>
       <footer>
         <span>Relaciones binarias y teoría de grafos</span

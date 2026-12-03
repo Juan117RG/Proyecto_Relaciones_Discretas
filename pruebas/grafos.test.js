@@ -37,4 +37,19 @@ for (const arbolMinimo of [prim, kruskal]) {
   assert.match(arbolMinimo(2, sinDireccion([[0, 1, null]]), 0).razon, /Completa/);
   assert.equal(arbolMinimo(2, [...sinDireccion([[0, 1, 4]]), arista(0, 0, -9)], 0).peso, 4);
 }
+// Con pesos repetidos, Prim y Kruskal pueden elegir árboles distintos del mismo peso.
+const empates = sinDireccion([[0, 1, 1], [0, 3, 2], [1, 2, 2], [2, 3, 1]]);
+const claves = (arbol) => arbol.aristas.map(({ origen, destino }) => `${origen}${destino}`);
+const arbolPrim = prim(4, empates, 0);
+const arbolKruskal = kruskal(4, empates);
+assert.equal(arbolPrim.peso, 4);
+assert.equal(arbolKruskal.peso, 4);
+assert.deepEqual(claves(arbolPrim), ["01", "12", "23"]);
+assert.deepEqual(claves(arbolKruskal), ["01", "23", "03"]);
+assert.notDeepEqual([...claves(arbolPrim)].sort(), [...claves(arbolKruskal)].sort());
+
+// Con pesos distintos el árbol es único, pero el orden de selección sí cambia.
+assert.deepEqual(claves(prim(5, ponderado, 0)), ["02", "12", "13", "34"]);
+assert.deepEqual(claves(kruskal(5, ponderado)), ["12", "02", "34", "13"]);
+
 console.log("Correcto: coloración, caminos mínimos, árboles de expansión y casos no aplicables.");
